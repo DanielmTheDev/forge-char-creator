@@ -20,7 +20,7 @@ Runs inside real Foundry via `./test.sh` (boots server + Playwright + native sui
 - Determinism: force dice / auto-fast-forward so asserts are exact, not flaky.
 
 ## Known limits (surfaced, not hidden)
-Version drift (pin dnd5e 5.2.5 / midi 13.0.63, re-test on bump) · combinatorial interaction gaps · manual-click paths uncovered · async hook flakiness.
+Version drift (test world aligned to live Forge 2026-11-28: dnd5e 5.3.3 / midi 13.0.74 / dae 13.0.34 / times-up 13.1.9 / CPR 1.5.53 — re-align + re-test when live updates) · combinatorial interaction gaps · manual-click paths uncovered · async hook flakiness.
 
 ## Roadmap (build in order, spec each separately)
 - **A. Content pipeline** — JSON source dir → `npm run pack`/`unpack` round-trip. FOUNDATION. ← current
