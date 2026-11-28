@@ -30,6 +30,11 @@ Master checklist for an agent army. Each links to its detail section below. Inde
 - [~] **D. Image → statblock** — Iter 1 DONE (match-catalog-only, gate-valid output, no exec content). See `## Roadmap → D`.
 - [ ] **Icons-API. Generated-icon authoring** — FUTURE, discuss first. See `## Icons`.
 
+## Wizard bugs found via live-actor combat tests (2026-11-28) — FIXED ✅
+- OverTime AE had `duration: {}` → Times-Up deletes it after the first tick (Khazrûk Swallow vanished). Now `rounds: s.rounds || 100`.
+- Stacking "None (replaces)" wrote no DAE flag → DAE stacked copies (Armor-Eater −4). Now explicit `dae.stackable: "noneName"`.
+- Existing world actors built before this fix keep the old effects (live Khazrûk Swallow patched by hand).
+
 ## Gate hardening (found 2026-06-02 review)
 
 ### G1. T3 handler dedup refactor — DONE ✅

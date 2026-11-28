@@ -350,3 +350,13 @@ test("wearable with a use: activity + uses (e.g. 1/long rest temp HP)", () => {
   assert.equal(it.system.uses.max, "1");
   assert.ok(acts(it)[0].consumption);
 });
+
+test("overtime AE gets a duration (Times-Up deletes empty-duration OverTime after 1st tick)", () => {
+  const ae = buildEffect(st({ name: "Swallow", durationType: "overtime", otTrigger: "start", otDamage: "6d6", otDamageType: "acid" }));
+  assert.equal(ae.duration.rounds, 100);
+});
+
+test('stackable "none" writes dae.stackable noneName (else DAE stacks copies)', () => {
+  assert.equal(buildEffect(st({ name: "A", acBonus: -2, rounds: "10" })).flags.dae.stackable, "noneName");
+  assert.equal(buildEffect(st({ name: "B", acBonus: -2, stackable: "multi" })).flags.dae.stackable, "multi");
+});

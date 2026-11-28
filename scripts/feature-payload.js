@@ -467,7 +467,9 @@ export function buildEffect(s) {
     description: s.description?.trim() ? s.description : summarize(s),
     transfer: s.kind === "passive" || (s.kind === "effect" && s.appMode === "passive"),
     statuses: [...(s.statuses || [])],
-    duration: s.durationType === "fixed" ? { rounds: parseInt(s.rounds) || 0 } : {},
+    // OverTime: an AE with an empty duration is deleted by Times-Up after its first tick,
+    // so an "until removed" DoT gets a long round duration (save / manual removal still ends it).
+    duration: s.durationType === "fixed" ? { rounds: parseInt(s.rounds) || 0 } : { rounds: parseInt(s.rounds) || 100 },
     changes: buildChanges(s),
     // No core.overlay: that draws the icon full-size over the whole token.
     flags: {
@@ -475,8 +477,8 @@ export function buildEffect(s) {
     }
   };
 
-  // Stacking (DAE)
-  if (s.stackable && s.stackable !== "none") aeData.flags.dae.stackable = s.stackable;
+  // Stacking (DAE). "none" (UI: "replaces") must be explicit: without the flag DAE stacks copies.
+  aeData.flags.dae.stackable = s.stackable && s.stackable !== "none" ? s.stackable : "noneName";
 
   // Special duration (DAE) — expired by Times-Up, e.g. end of the target's next turn
   if (s.specialDuration && s.specialDuration !== "none") aeData.flags.dae.specialDuration = [s.specialDuration];
