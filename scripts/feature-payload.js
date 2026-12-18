@@ -683,3 +683,23 @@ export function buildLegendaryResistanceItem(perDay) {
     }]
   };
 }
+
+// ── Compendium item sanitizing ──────────────────────────────────────────────
+// DDB-imported weapons (world.ddb-*-items) carry an attack activity that consumes
+// itemUses while the item has no uses (max "0" or ""): the first attack works, every
+// later one is blocked. Drop that consumption; real limited uses (max set) stay.
+export function stripPhantomUseConsumption(obj) {
+  const max = String(obj?.system?.uses?.max ?? "").trim();
+  if (max && max !== "0") return obj;
+  const acts = obj?.system?.activities;
+  if (!acts) return obj;
+  let hit = false;
+  for (const a of Object.values(acts)) {
+    const t = a?.consumption?.targets;
+    if (!Array.isArray(t) || !t.some(x => x.type === "itemUses")) continue;
+    a.consumption.targets = t.filter(x => x.type !== "itemUses");
+    hit = true;
+  }
+  if (hit) obj.system.uses.max = "";
+  return obj;
+}

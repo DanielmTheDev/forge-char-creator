@@ -1,5 +1,5 @@
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
-import { buildLegendaryResistanceItem } from "./feature-payload.js";
+import { buildLegendaryResistanceItem, stripPhantomUseConsumption } from "./feature-payload.js";
 import { EffectCreatorApp } from "./effect-creator.js";
 import { attachStepper } from "./ui/stepper.js";
 import { CR_TABLE, DIFFICULTY_LABELS, crLabel, difficultyOf, suggestCR, statsForCR, estimateCR, attackFloor, partyBudget, crRow } from "./encounter-math.js";
@@ -671,7 +671,7 @@ export class CharCreatorApp extends HandlebarsApplicationMixin(ApplicationV2) {
           const obj = i.toObject();
           delete obj._id;     // Strip ID to prevent collision limits during creation
           delete obj.folder;  // Strip compendium folder IDs
-          return obj;
+          return stripPhantomUseConsumption(obj); // DDB weapons: attack usable once otherwise
         });
         if (valid.length > 0) await npc.createEmbeddedDocuments("Item", valid);
       }

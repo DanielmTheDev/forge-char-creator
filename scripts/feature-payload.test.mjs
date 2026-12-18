@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { DEFAULT_STATE, buildEffect, buildItem, KINDS, effectHasContent, summarize, buildLegendaryResistanceItem,
-         parseDamage, allowedKind } from "./feature-payload.js";
+         parseDamage, allowedKind, stripPhantomUseConsumption } from "./feature-payload.js";
 
 let n = 0;
 const cfg = { randomID: () => `id${String(++n).padStart(14, "0")}`, areaTargetTypes: { radius: {}, cone: {} } };
@@ -359,4 +359,24 @@ test("overtime AE gets a duration (Times-Up deletes empty-duration OverTime afte
 test('stackable "none" writes dae.stackable noneName (else DAE stacks copies)', () => {
   assert.equal(buildEffect(st({ name: "A", acBonus: -2, rounds: "10" })).flags.dae.stackable, "noneName");
   assert.equal(buildEffect(st({ name: "B", acBonus: -2, stackable: "multi" })).flags.dae.stackable, "multi");
+});
+
+// DDB-imported compendium weapons (world.ddb-*-items) ship an attack activity that consumes
+// itemUses while the item has no uses (max "0"/""): the attack works once, then is blocked.
+test("stripPhantomUseConsumption drops itemUses consumption when the item has no uses", () => {
+  const ddb = { type: "weapon", system: { uses: { max: "0", spent: 0, recovery: [] }, activities: {
+    a1: { type: "attack", consumption: { targets: [{ type: "itemUses", target: "", value: "1" }, { type: "material", target: "x", value: "1" }] } } } } };
+  const out = stripPhantomUseConsumption(ddb);
+  assert.deepEqual(out.system.activities.a1.consumption.targets, [{ type: "material", target: "x", value: "1" }]);
+  assert.equal(out.system.uses.max, "");
+});
+
+test("stripPhantomUseConsumption keeps real per-rest uses", () => {
+  const real = { system: { uses: { max: "3", spent: 0, recovery: [{ period: "lr", type: "recoverAll" }] }, activities: {
+    a1: { consumption: { targets: [{ type: "itemUses", target: "", value: "1" }] } } } } };
+  assert.deepEqual(stripPhantomUseConsumption(structuredClone(real)), real);
+});
+
+test("stripPhantomUseConsumption tolerates items without activities", () => {
+  assert.deepEqual(stripPhantomUseConsumption({ system: {} }), { system: {} });
 });
